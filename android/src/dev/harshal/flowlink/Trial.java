@@ -3,7 +3,7 @@ package dev.harshal.flowlink;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** App-side 14-day trial timer; starts only when the user taps "Start free trial". */
+/** App-side 14-day trial timer; starts by itself during first-run onboarding. */
 final class Trial {
     private Trial() { }
 

@@ -1,0 +1,171 @@
+# Builds the desktop app. Produces artifacts only: it never creates a release or changes a version.
+#
+# Optional secrets (signing is skipped when they are absent):
+#   WINDOWS_CERTIFICATE (base64 .pfx), WINDOWS_CERTIFICATE_PASSWORD
+#   APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY
+#   APPLE_ID, APPLE_PASSWORD (app-specific), APPLE_TEAM_ID   (notarization)
+# Repository variables (not secret):
+#   FLOWLINK_LICENSE_PUBKEY    license server public key (docs/LICENSING.md); required for a build that can be activated
+#   FLOWLINK_DODO_PRODUCT_ID   lifetime product
+#   FLOWLINK_DODO_REMOTE_PRODUCT_IDS   subscription products (monthly,yearly), comma separated
+#   FLOWLINK_DODO_BUSINESS_ID   our Dodo business
+#   FLOWLINK_DODO_MODE   "test" while the product ids are test-mode ones
+#   MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_NAME   from Partner Center, for the Store package
+name: Desktop
+
+on:
+  workflow_dispatch:
+    inputs:
+      public:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  FLOWLINK_LICENSE_PUBKEY: ${{ vars.FLOWLINK_LICENSE_PUBKEY }}
+  FLOWLINK_DODO_PRODUCT_ID: ${{ !inputs.public && vars.FLOWLINK_DODO_PRODUCT_ID || '' }}
+  FLOWLINK_DODO_REMOTE_PRODUCT_IDS: ${{ !inputs.public && vars.FLOWLINK_DODO_REMOTE_PRODUCT_IDS || '' }}
+  FLOWLINK_DODO_BUSINESS_ID: ${{ !inputs.public && vars.FLOWLINK_DODO_BUSINESS_ID || '' }}
+  FLOWLINK_DODO_MODE: ${{ !inputs.public && vars.FLOWLINK_DODO_MODE || '' }}
+  FLOWLINK_REMOTE_UI: ${{ !inputs.public && '1' || '' }}
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '9.x' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: rustup update stable --no-self-update
+      - name: Rust tests
+        # Tests use unsigned receipts; with the real key compiled in they would all need re-checking.
+        env: { FLOWLINK_LICENSE_PUBKEY: '' }
+        run: cargo test --manifest-path desktop/Cargo.toml -p flowlink-core
+      - name: Interop with the Windows and Android code
+        run: ./tests/run.ps1
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, os: windows-latest, target: x86_64-pc-windows-msvc, bundles: 'nsis,msi' }
+          - { name: windows-arm64, os: windows-latest, target: aarch64-pc-windows-msvc, bundles: 'nsis,msi' }
+          - { name: macos-universal, os: macos-15-intel, target: universal-apple-darwin, bundles: 'app,dmg' }
+          - { name: linux-x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: 'deb,rpm,appimage' }
+          - { name: linux-arm64, os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, bundles: 'deb,rpm,appimage' }
+    name: build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf rpm xdg-utils
+
+      - name: Rust targets
+        shell: bash
+        run: |
+          rustup update stable --no-self-update
+          if [ "${{ matrix.target }}" = universal-apple-darwin ]; then
+            rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          else
+            rustup target add ${{ matrix.target }}
+          fi
+
+      - run: npm ci
+
+      - name: Windows signing (when a certificate is configured)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          CERT: ${{ secrets.WINDOWS_CERTIFICATE }}
+          CERT_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $config = '{}'
+          if ($env:CERT) {
+            $pfx = "$env:RUNNER_TEMP\cert.pfx"
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT))
+            $password = ConvertTo-SecureString $env:CERT_PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
+            Remove-Item $pfx
+            $config = @{ bundle = @{ windows = @{ certificateThumbprint = $cert.Thumbprint; digestAlgorithm = 'sha256'; timestampUrl = 'http://timestamp.digicert.com' } } } | ConvertTo-Json -Depth 5
+          } else {
+            Write-Host '::notice::No Windows certificate: building unsigned.'
+          }
+          Set-Content -Path signing.json -Value $config -Encoding ascii
+
+      - name: macOS signing and notarization (when configured)
+        if: runner.os == 'macOS'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # Tauri treats an empty variable as "sign with nothing", so only pass on the ones that exist.
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -n "${!name}" ]; then
+              { echo "$name<<__END__"; echo "${!name}"; echo "__END__"; } >> "$GITHUB_ENV"
+            fi
+          done
+          [ -n "$APPLE_CERTIFICATE" ] || echo '::notice::No Apple certificate: building unsigned.'
+
+      - name: Build
+        shell: bash
+        env:
+          NO_UPDATER: '{"bundle":{"createUpdaterArtifacts":false}}'
+        run: |
+          [ -n "$FLOWLINK_LICENSE_PUBKEY" ] || echo '::warning::FLOWLINK_LICENSE_PUBKEY is not set: this build cannot be activated.'
+          extra=""
+          [ -f signing.json ] && extra="--config signing.json"
+          npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config "$NO_UPDATER" $extra
+          # Update files are signed afterwards, off CI: the private key is not in this repository.
+          if [ "${{ runner.os }}" = macOS ]; then mkdir -p dist; tar -czf dist/FlowLink.app.tar.gz -C target/${{ matrix.target }}/release/bundle/macos FlowLink.app; fi
+
+      - name: Portable exe and Store package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
+        run: |
+          $out = "target\${{ matrix.target }}\release"
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item "$out\FlowLink.exe" "dist\FlowLink-portable-${{ matrix.name }}.exe"
+          if ($env:MSIX_IDENTITY_NAME) {
+            $arch = if ('${{ matrix.name }}' -eq 'windows-arm64') { 'arm64' } else { 'x64' }
+            ./msix/pack.ps1 -Exe "$out\FlowLink.exe" -Arch $arch -OutDir dist
+          } else {
+            Write-Host '::notice::No MSIX identity: skipping the Store package.'
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flowlink-${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            desktop/dist/*
+            desktop/target/${{ matrix.target }}/release/bundle/**/*.exe
+            desktop/target/${{ matrix.target }}/release/bundle/**/*.msi
+            desktop/target/${{ matrix.target }}/release/bundle/**/*.dmg
+            desktop/target/${{ matrix.target }}/release/bundle/**/*.deb
+            desktop/target/${{ matrix.target }}/release/bundle/**/*.rpm
+            desktop/target/${{ matrix.target }}/release/bundle/**/*.AppImage
+            desktop/target/${{ matrix.target }}/release/bundle/**/*.sig
+            desktop/target/${{ matrix.target }}/release/bundle/**/*.tar.gz

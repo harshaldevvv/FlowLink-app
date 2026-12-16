@@ -319,6 +319,11 @@ public class OnboardingActivity extends Activity {
     }
 
     private void paywallStep(LinearLayout root) {
+        // First run: the free trial starts by itself, nothing is asked.
+        if (only == null && Gate.LOCAL_TRIAL && !Trial.started(this)) {
+            root.post(this::startTrial);
+            return;
+        }
         if (only == null && !Gate.LOCAL_TRIAL)
             heading(root, "Start your 14-day free trial",
                     "Free for 14 days on our website. Your license key arrives by email: enter it below.");
@@ -337,7 +342,8 @@ public class OnboardingActivity extends Activity {
         root.addView(options, Ui.below(this, 24));
         Gate.paywall(this, options, this::unlocked);
 
-        if (only == null || only.equals("locked") && !Trial.started(this))
+        if (only != null && only.equals("locked") && !Trial.started(this)
+                || only == null && !Gate.LOCAL_TRIAL)
             root.addView(Ui.button(this, "Start free trial", Ui.PRIMARY, v -> startTrial()), Ui.below(this, 20));
         if (only != null && only.equals("locked"))
             root.addView(Ui.button(this, "Settings", Ui.QUIET,

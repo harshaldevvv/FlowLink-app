@@ -1171,7 +1171,7 @@ dependencies = [
 
 [[package]]
 name = "flowlink"
-version = "1.0.12"
+version = "1.0.13"
 dependencies = [
  "clipboard-rs",
  "flowlink-core",
@@ -1195,7 +1195,7 @@ dependencies = [
 
 [[package]]
 name = "flowlink-core"
-version = "1.0.12"
+version = "1.0.13"
 dependencies = [
  "aes",
  "ctr",

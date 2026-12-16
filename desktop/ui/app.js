@@ -74,10 +74,14 @@ function goto(next) {
 
 /** Picks the screen after anything that may change it, without losing the user's place. */
 async function updateGate() {
+  // The free trial starts by itself. If that fails the paywall stays, with its button to try again.
+  if (state.license.state === 'new') {
+    try { await invoke('start_trial'); state = await invoke('snapshot'); } catch {}
+  }
   if (!state.onboarded) {
+    if (!locked() && (step === 'paywall' || (step === null && state.analytics_consent !== null))) return finish();
     if (step === null) goto(state.analytics_consent === null ? 'consent' : 'paywall');
     else goto(step);
-    if (step === 'paywall' && state.license.state === 'licensed') await finish();
   } else if (state.analytics_consent === null) {
     goto('consent'); // the consent text changed
   } else {
@@ -108,8 +112,9 @@ async function nextQuestion() {
   const group = document.querySelector(`[data-question="${step}"]`);
   const answer = [...group.querySelectorAll('[aria-pressed="true"]')].map((b) => b.dataset.answer);
   if (answer.length) track('track_answer', { question: step, answer });
-  goto(QUESTIONS[QUESTIONS.indexOf(step) + 1] || 'paywall');
-  if (step === 'paywall' && state.license.state === 'licensed') await finish();
+  const next = QUESTIONS[QUESTIONS.indexOf(step) + 1];
+  if (!next && !locked()) return finish();
+  goto(next || 'paywall');
 }
 
 function setAuthError(prefix, text) {
@@ -423,7 +428,7 @@ function renderPaywall() {
     : over
       ? 'FlowLink is locked until you sign in with a Lifetime account or buy a license. Your files and settings are still here.'
       : 'No card needed. Your connected devices share the same 14 days. You can also buy now, or enter a license key.';
-  $('start-trial').hidden = over;
+  $('start-trial').hidden = l.state !== 'new';
   $('start-trial').textContent = l.state === 'trial' ? `Continue free trial (${plural(l.days_left, 'day')} left)` : 'Start free trial (no card)';
   syncAccountBox('gate');
 }

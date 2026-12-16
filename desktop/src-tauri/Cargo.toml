@@ -1,6 +1,6 @@
 [package]
 name = "flowlink"
-version = "1.0.12"
+version = "1.0.13"
 description = "Clipboard and file sync between your own devices"
 authors = ["harshal.dev"]
 edition = "2021"
