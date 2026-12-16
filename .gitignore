@@ -1,0 +1,20 @@
+dist/
+android/build/
+android/tools/
+windows/bin/
+windows/obj/
+*.keystore
+*.log
+tests/build/
+tests/Interop/bin/
+tests/Interop/obj/
+android/libs/
+desktop/target/
+desktop/node_modules/
+desktop/src-tauri/gen/
+
+# local secrets (wrangler dev, OAuth client secrets)
+.dev.vars
+**/.dev.vars
+relay/.secrets/
+relay/license-signing-key.txt

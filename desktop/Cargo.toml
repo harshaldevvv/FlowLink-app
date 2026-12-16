@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["core", "src-tauri"]
+
+# Small and light on memory: the app sits in the tray all day.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "unwind"
+strip = true
+
+# Key derivation is 100,000 PBKDF2 rounds; unoptimised it takes seconds in tests.
+[profile.dev.package."*"]
+opt-level = 2

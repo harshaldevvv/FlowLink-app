@@ -1,0 +1,144 @@
+{
+  "keys": [
+    {
+      "key": "K7Q2-M9XA-P3TR",
+      "normalized": "K7Q2M9XAP3TR",
+      "enc": "ff110da6b58f0d76d7a9a8488f5c451886d80ce8b45933d27f6c08d689ab9f21",
+      "mac": "25e799426ec70f24714b28bedc3b94f2bceee8a114b78f9d56d0fb3c8ede6eb8",
+      "group": "1e5da111"
+    },
+    {
+      "key": "k7q2 m9xa p3tr",
+      "normalized": "K7Q2M9XAP3TR",
+      "enc": "ff110da6b58f0d76d7a9a8488f5c451886d80ce8b45933d27f6c08d689ab9f21",
+      "mac": "25e799426ec70f24714b28bedc3b94f2bceee8a114b78f9d56d0fb3c8ede6eb8",
+      "group": "1e5da111"
+    },
+    {
+      "key": "AAAA-BBBB-CCCC",
+      "normalized": "AAAABBBBCCCC",
+      "enc": "ea436d77934a1c0d649e2b38e5668c396797240e89a5e32ce1bd04f357075e47",
+      "mac": "8f9efc05d187ed79f790d228e3fe8d2f3539e00b16870151b0531eaaceb2cc30",
+      "group": "123e76a8"
+    },
+    {
+      "key": " abc_123.xyz-789 ",
+      "normalized": "ABC123XYZ789",
+      "enc": "1c30b4def4458344d3a958ab6df7495919d17ed1615cb246e4410fb607dd7dbe",
+      "mac": "1c8671739d7ab515fd24c47ae96001022f3fb3f36323b8c22e1a114a849a2170",
+      "group": "e02fa483"
+    }
+  ],
+  "hello": [
+    {
+      "kind": "hello",
+      "id": "3f2b8c1e-9a4d-4e6f-b1a2-0c9d8e7f6a5b",
+      "name": "Desk PC",
+      "platform": "windows",
+      "port": 47821,
+      "ts": 1730000000000,
+      "text": "hello|hello|3f2b8c1e-9a4d-4e6f-b1a2-0c9d8e7f6a5b|Desk PC|windows|47821|1730000000000",
+      "sig": "eab74e639628a342abe5b45b0162062c574a9f598f9442dbc3fb5a9563e99247"
+    },
+    {
+      "kind": "reply",
+      "id": "11111111-2222-3333-4444-555555555555",
+      "name": "Zoë's phone | 📱",
+      "platform": "android",
+      "port": 47821,
+      "ts": 1730000012345,
+      "text": "hello|reply|11111111-2222-3333-4444-555555555555|Zoë's phone | 📱|android|47821|1730000012345",
+      "sig": "29064a3a0b0d38f9264316b3ac5298a97d7d212a1e1e4a9d4ed636ef11780814"
+    }
+  ],
+  "encryption": [
+    {
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "plain": "030a11181f",
+      "cipher": "460440eb2d"
+    },
+    {
+      "iv": "00000000000000000000000000000000",
+      "plain": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bc",
+      "cipher": "288e5dc91d7178759bf004729ff564495b5dce4549885bb7af61a2b2b174a16a66a588ffa3301bbc7abd58f4093af5c6f4b4dcf6e2624d5d0c096cff14bdc5e5"
+    },
+    {
+      "iv": "0000000000000000ffffffffffffffff",
+      "plain": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c",
+      "cipher": "5ed0fa81bbea7b762df91d15c14750e4c1ccd35b66daea619a08e853494ee66efa66d93ee9d166bead8590baad87fefa"
+    },
+    {
+      "iv": "ffffffffffffffffffffffffffffffff",
+      "plain": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c",
+      "cipher": "63fa9850fdabd4c71805505aa47d34f558fecd598dc1c8e50b00f4e20f65d4f9cbcdbe353918cb071ff13242418431fa"
+    }
+  ],
+  "csharpFrames": [
+    {
+      "header": {
+        "type": "file",
+        "from": "3f2b8c1e-9a4d-4e6f-b1a2-0c9d8e7f6a5b",
+        "fromName": "Desk PC",
+        "ts": 1730000000000,
+        "iv": "000102030405060708090a0b0c0d0e0f",
+        "size": 40,
+        "mime": null,
+        "name": "photo.jpg",
+        "dir": "Trip/day 1"
+      },
+      "headerJson": "{\"type\":\"file\",\"from\":\"3f2b8c1e-9a4d-4e6f-b1a2-0c9d8e7f6a5b\",\"fromName\":\"Desk PC\",\"ts\":1730000000000,\"iv\":\"000102030405060708090a0b0c0d0e0f\",\"size\":40,\"mime\":null,\"name\":\"photo.jpg\",\"dir\":\"Trip/day 1\"}",
+      "plain": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d14",
+      "bytes": "464c4b31000000c97b2274797065223a2266696c65222c2266726f6d223a2233663262386331652d396134642d346536662d623161322d306339643865376636613562222c2266726f6d4e616d65223a224465736b205043222c227473223a313733303030303030303030302c226976223a223030303130323033303430353036303730383039306130623063306430653066222c2273697a65223a34302c226d696d65223a6e756c6c2c226e616d65223a2270686f746f2e6a7067222c22646972223a22547269702f6461792031227d460440eb2d2b879888fa2e7912072fddadfda99a5e7bd07f7b9e28a86d50fd18fb6935e4d346fdf5c9059236228179c29c7daca408b324b4ab9e83b43f7a7f8b79037dc7e2394a9b"
+    },
+    {
+      "header": {
+        "type": "clip",
+        "from": "3f2b8c1e-9a4d-4e6f-b1a2-0c9d8e7f6a5b",
+        "fromName": "Desk PC",
+        "ts": 1730000000000,
+        "iv": "0f0e0d0c0b0a09080706050403020100",
+        "size": 11,
+        "mime": "text/plain",
+        "name": null,
+        "dir": null
+      },
+      "headerJson": "{\"type\":\"clip\",\"from\":\"3f2b8c1e-9a4d-4e6f-b1a2-0c9d8e7f6a5b\",\"fromName\":\"Desk PC\",\"ts\":1730000000000,\"iv\":\"0f0e0d0c0b0a09080706050403020100\",\"size\":11,\"mime\":\"text/plain\",\"name\":null}",
+      "plain": "68656c6c6f20776f726c64",
+      "bytes": "464c4b31000000b77b2274797065223a22636c6970222c2266726f6d223a2233663262386331652d396134642d346536662d623161322d306339643865376636613562222c2266726f6d4e616d65223a224465736b205043222c227473223a313733303030303030303030302c226976223a223066306530643063306230613039303830373036303530343033303230313030222c2273697a65223a31312c226d696d65223a22746578742f706c61696e222c226e616d65223a6e756c6c7d6f9708db5d2a15e5afbafd013822d5acb190a74f6e0e4455486e810587f173c803e277bc23e375a3b54728"
+    }
+  ],
+  "rustFrames": [
+    {
+      "header": {
+        "type": "file",
+        "from": "3f2b8c1e-9a4d-4e6f-b1a2-0c9d8e7f6a5b",
+        "fromName": "Desk PC",
+        "ts": 1730000000000,
+        "iv": "000102030405060708090a0b0c0d0e0f",
+        "size": 40,
+        "mime": null,
+        "name": "photo.jpg",
+        "dir": "Trip/day 1"
+      },
+      "headerJson": "{\"type\":\"file\",\"from\":\"3f2b8c1e-9a4d-4e6f-b1a2-0c9d8e7f6a5b\",\"fromName\":\"Desk PC\",\"ts\":1730000000000,\"iv\":\"000102030405060708090a0b0c0d0e0f\",\"size\":40,\"name\":\"photo.jpg\",\"dir\":\"Trip/day 1\"}",
+      "plain": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d14",
+      "bytes": "464c4b31000000bd7b2274797065223a2266696c65222c2266726f6d223a2233663262386331652d396134642d346536662d623161322d306339643865376636613562222c2266726f6d4e616d65223a224465736b205043222c227473223a313733303030303030303030302c226976223a223030303130323033303430353036303730383039306130623063306430653066222c2273697a65223a34302c226e616d65223a2270686f746f2e6a7067222c22646972223a22547269702f6461792031227d460440eb2d2b879888fa2e7912072fddadfda99a5e7bd07f7b9e28a86d50fd18fb6935e4d346fdf57ea45d85cc5c20364718f0ff60616550873ff66cc344f17f546961f36c6b4434"
+    },
+    {
+      "header": {
+        "type": "clip",
+        "from": "3f2b8c1e-9a4d-4e6f-b1a2-0c9d8e7f6a5b",
+        "fromName": "Desk PC",
+        "ts": 1730000000000,
+        "iv": "0f0e0d0c0b0a09080706050403020100",
+        "size": 11,
+        "mime": "text/plain",
+        "name": null,
+        "dir": null
+      },
+      "headerJson": "{\"type\":\"clip\",\"from\":\"3f2b8c1e-9a4d-4e6f-b1a2-0c9d8e7f6a5b\",\"fromName\":\"Desk PC\",\"ts\":1730000000000,\"iv\":\"0f0e0d0c0b0a09080706050403020100\",\"size\":11,\"mime\":\"text/plain\"}",
+      "plain": "68656c6c6f20776f726c64",
+      "bytes": "464c4b31000000ab7b2274797065223a22636c6970222c2266726f6d223a2233663262386331652d396134642d346536662d623161322d306339643865376636613562222c2266726f6d4e616d65223a224465736b205043222c227473223a313733303030303030303030302c226976223a223066306530643063306230613039303830373036303530343033303230313030222c2273697a65223a31312c226d696d65223a22746578742f706c61696e227d6f9708db5d2a15e5afbafde6625517760cec7f47dba07bd1ab664de4372384fbf1d94ba5e75f463b75e5a6"
+    }
+  ]
+}

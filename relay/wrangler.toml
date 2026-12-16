@@ -1,0 +1,88 @@
+# FlowLink Remote relay. Placeholders only: nothing here is deployed or created until the owner does it
+# (see README.md "Owner setup"). Secrets are NOT in this file: set them with `wrangler secret put`.
+name = "flowlink-relay"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# flowlink-relay.harshal.dev belongs to the Pages front door in front/, which passes requests here. Adding a
+# route back would take the address away from it and send Airtel users through Europe again.
+workers_dev = false
+preview_urls = false
+
+[vars]
+# Live host, so test-card keys are refused. Live product ids of Dodo business bus_0Ntd1BcdK0CrcGt8RyLNM.
+# Never list the Lifetime product (pdt_0NtdNuom36RkFHGg6B9ip) among the Remote ones.
+DODO_API_BASE = "https://live.dodopayments.com"
+DODO_REMOTE_PRODUCT_IDS = "pdt_0NtdNujHJSbZ00yuDK3WA,pdt_0NtdNudxwm6gIcBkkZUA3"
+DODO_LIFETIME_PRODUCT_IDS = "pdt_0NtdNuom36RkFHGg6B9ip"
+# Remote products that also give Lifetime, kept after the year unless refunded (owner, 2026-12-11):
+# the yearly subscription and the one-time 1-year pass.
+DODO_YEARLY_PRODUCT_IDS = "pdt_0NtdNudxwm6gIcBkkZUA3,pdt_0NtqNHFRPPD4WrezGzTD6"
+# One-time "Remote for 1 year" (not a subscription). Its Dodo license key MUST expire after 1 year.
+DODO_PASS_PRODUCT_IDS = "pdt_0NtqNHFRPPD4WrezGzTD6"
+PLAY_PACKAGE_NAME = "dev.harshal.flowlink"   # confirm = package id of the Google Play build
+# One Play subscription with base plans "monthly" and "yearly"; lineItems carry the subscription id.
+PLAY_PRODUCT_IDS = "flowlink_remote"
+PLAY_ALLOW_TEST_PURCHASES = "false"
+MAIL_FROM = "FlowLink <login@mail.harshal.dev>"   # onboarded in Cloudflare Email Service 2026-12-09 (mail.harshal.dev)
+AUTH_SCRYPT_LOG_N = "15"
+PUBLIC_URL = "https://flowlink-relay.harshal.dev"
+
+[[send_email]]
+name = "EMAIL"
+
+[[durable_objects.bindings]]
+name = "GROUPS"
+class_name = "Group"
+
+[[durable_objects.bindings]]
+name = "SUBS"
+class_name = "Subscription"
+
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "Account"
+
+[[durable_objects.bindings]]
+name = "LICENSE_OWNERS"
+class_name = "LicenseOwner"
+
+[[durable_objects.bindings]]
+name = "AUTH_FLOWS"
+class_name = "AuthFlow"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Group", "Subscription"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Account", "LicenseOwner"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["AuthFlow"]
+
+[[r2_buckets]]
+binding = "BLOBS"
+bucket_name = "flowlink-relay-blobs"
+
+# 10 session requests per 60 s per IP (and per license). Period must be 10 or 60.
+[[ratelimits]]
+name = "AUTH_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Blob uploads per group and socket connects per device, per 60 s.
+[[ratelimits]]
+name = "API_LIMITER"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 240
+  period = 60
+
+[observability]
+enabled = true

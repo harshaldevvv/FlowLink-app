@@ -1,0 +1,10 @@
+{
+  // Front door for the relay on Cloudflare Pages: flowlink-relay.harshal.dev is a DNS-only CNAME to
+  // flowlink-relay-front.pages.dev, because some providers (Airtel in India) carry the proxied addresses of
+  // harshal.dev through Europe. Keep it DNS only. The relay itself still deploys from ../ with `wrangler deploy`.
+  // Deploy this (rarely needed): wrangler pages deploy --branch main
+  "name": "flowlink-relay-front",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "./public",
+  "services": [{ "binding": "RELAY", "service": "flowlink-relay" }]
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From brand/tokens.json (dark). -->
+<resources>
+    <color name="bg">#090C16</color>
+    <color name="surface">#111626</color>
+    <color name="surface_2">#1A2033</color>
+    <color name="border">#262E46</color>
+    <color name="border_strong">#66718F</color>
+    <color name="text">#F2F4FB</color>
+    <color name="text_muted">#A3ACC4</color>
+    <color name="primary">#4A62EE</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_soft">#1B2350</color>
+    <color name="link">#9DAEFF</color>
+    <color name="accent">#5EF2C8</color>
+    <color name="warning">#FFC266</color>
+    <color name="danger">#FF8089</color>
+</resources>

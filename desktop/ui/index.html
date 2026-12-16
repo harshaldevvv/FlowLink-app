@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlowLink</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <div class="brand"><span class="tile"><img src="mark.svg" alt=""></span><strong>FlowLink</strong></div>
+    <nav aria-label="Sections">
+      <button data-view="devices" aria-current="page">Devices</button>
+      <button data-view="send">Send</button>
+      <button data-view="activity">Activity</button>
+      <button data-view="settings">Settings</button>
+      <button data-view="license">License</button>
+    </nav>
+    <button id="plan" class="plan" data-view="license"></button>
+  </aside>
+
+  <main>
+    <div id="update-banner" class="banner" role="status" aria-live="polite" hidden>
+      <span id="update-banner-text"></span>
+      <div id="update-banner-actions" class="row">
+        <button type="button" id="update-now" class="btn small primary">Update now</button>
+        <button type="button" id="update-later" class="btn small">Later</button>
+      </div>
+    </div>
+
+    <div id="banner" class="banner" hidden>
+      <span id="banner-text"></span>
+      <button id="banner-action" class="btn small"></button>
+    </div>
+
+    <section id="view-devices">
+      <header>
+        <div><h1>Your devices</h1><p>Copy on one, paste on another.</p></div>
+        <button id="clip-all" class="btn primary">Send clipboard to all</button>
+      </header>
+
+      <div id="tutorial" class="card" hidden>
+        <video id="tutorial-video" controls preload="metadata" playsinline></video>
+        <button type="button" id="tutorial-hide" class="btn ghost small">Close</button>
+      </div>
+      <button type="button" id="tutorial-show" class="btn small" hidden>Watch setup video</button>
+
+      <div id="pair" class="card" hidden>
+        <h2>Add a phone</h2>
+        <p>Scan the code with your phone's camera.</p>
+        <button type="button" id="pair-show" class="btn primary">Show QR code</button>
+        <div id="pair-code" hidden>
+          <img id="pair-img" width="240" height="240" alt="QR code to connect a phone">
+          <p class="hint">Keep this code private. It hides after 2 minutes.</p>
+          <button type="button" id="pair-hide" class="btn ghost">Hide</button>
+        </div>
+      </div>
+
+      <ul id="peers" class="grid"></ul>
+      <div id="no-peers" class="empty" hidden>
+        <strong>Looking for devices…</strong>
+        <span>Scan the code above on your phone, or open FlowLink on the same Wi-Fi.</span>
+      </div>
+
+    </section>
+
+    <section id="view-send" hidden>
+      <header><div><h1>Send</h1><p>Files arrive in Downloads.</p></div></header>
+      <div id="drop" class="drop">
+        <strong>Drop files or folders here</strong>
+        <div class="row center">
+          <button id="pick-files" class="btn">Choose files</button>
+          <button id="pick-folder" class="btn">Choose folder</button>
+        </div>
+      </div>
+      <ul id="staged" class="list"></ul>
+      <div id="targets" class="card" hidden>
+        <h2>Send to</h2>
+        <div id="target-buttons" class="row wrap"></div>
+        <button id="clear-staged" class="btn ghost small">Clear selection</button>
+      </div>
+    </section>
+
+    <section id="view-activity" hidden>
+      <header>
+        <div><h1>Activity</h1><p>Kept on this computer only.</p></div>
+        <div class="row">
+          <button id="open-downloads" class="btn">Open Downloads</button>
+          <button id="clear-history" class="btn ghost">Clear</button>
+        </div>
+      </header>
+      <ul id="history" class="list"></ul>
+      <div id="no-history" class="empty"><strong>Nothing yet</strong><span>Sent and received items show up here.</span></div>
+    </section>
+
+    <section id="view-settings" hidden>
+      <header><div><h1>Settings</h1></div></header>
+
+      <div class="card">
+        <h2>This device</h2>
+        <label>Name<input id="device-name" maxlength="60" autocomplete="off"></label>
+      </div>
+
+      <div class="card remote-only" hidden>
+        <h2>FlowLink Remote</h2>
+        <label class="toggle"><input type="checkbox" data-option="use_remote">Use FlowLink Remote on this computer</label>
+                <p id="remote-status" class="hint" role="status"></p>
+        <div class="row wrap">
+          <button type="button" id="remote-sign-in" class="btn" data-view="license" hidden>Sign in</button>
+          <button type="button" id="remote-get" class="btn" hidden>Get Remote</button>
+        </div>
+      </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Clipboard</h2>
+        <label class="toggle"><input type="checkbox" data-option="auto_send_clipboard">Automatically send what I copy</label>
+                <label class="toggle"><input type="checkbox" data-option="auto_receive_clipboard">Put received clipboards on this computer</label>
+        <label class="toggle"><input type="checkbox" data-option="sync_images">Include images</label>
+        <label class="toggle"><input type="checkbox" data-option="paused">Pause (until restart)</label>
+      </div>
+
+      <div class="card">
+        <h2>System</h2>
+        <label class="toggle"><input type="checkbox" id="dark-mode">Dark mode</label>
+        <label class="toggle"><input type="checkbox" data-option="autostart">Start FlowLink when I sign in</label>
+        <label class="toggle" id="menu-option"><input type="checkbox" data-option="explorer_menu">Show “Send with FlowLink” in the file manager</label>
+        <label>Save received files to
+          <span class="row">
+            <input id="download-folder" class="grow" readonly>
+            <button type="button" id="choose-folder" class="btn">Change</button>
+          </span>
+        </label>
+        <div class="row" id="firewall-row">
+          <button type="button" id="firewall" class="btn">Allow through firewall</button>
+          <span class="hint">If other devices cannot reach this one.</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Privacy</h2>
+        <label class="toggle"><input type="checkbox" class="usage">Share usage data with us</label>
+        <p class="hint">Never your clipboard, files or sync key. <button type="button" class="link privacy-link">What is collected</button></p>
+      </div>
+
+      <details class="card" id="advanced">
+        <summary><strong>Advanced</strong></summary>
+        <label>Sync key
+          <span class="row">
+            <input id="sync-key" class="mono grow" type="password" autocomplete="off" spellcheck="false">
+            <button type="button" id="show-key" class="btn" aria-pressed="false">Show</button>
+            <button type="button" id="save-key" class="btn">Save key</button>
+          </span>
+        </label>
+        <p class="hint">Anyone with this key can send to your devices.</p>
+        <div class="row"><button type="button" id="long-key" class="btn">Make key stronger</button></div>
+        <div id="long-key-confirm" hidden>
+          <p><strong>Replace the sync key?</strong> Your other devices stop syncing until you enter the new key on each.</p>
+          <div class="row">
+            <button type="button" id="long-key-yes" class="btn primary">Replace key</button>
+            <button type="button" id="long-key-no" class="btn ghost">Cancel</button>
+          </div>
+        </div>
+        <form id="add-form" class="row add">
+          <label class="grow">Add a device by IP address
+            <input id="add-ip" placeholder="192.168.1.20" autocomplete="off" required></label>
+          <button class="btn">Add</button>
+        </form>
+      </details>
+
+      <div class="card" id="updates-card">
+        <h2>Updates</h2>
+        <div class="row wrap">
+          <span class="grow">FlowLink <span id="updates-version"></span></span>
+          <button type="button" id="check-updates" class="btn">Check for updates</button>
+        </div>
+        <p id="update-status" class="hint" role="status" aria-live="polite" hidden></p>
+      </div>
+      <p class="hint">FlowLink <span id="version"></span> · <button type="button" id="privacy" class="link">Privacy</button></p>
+      <p class="hint">Made with love ❤️ by Harshal · <button type="button" id="author" class="link">harshal.dev</button></p>
+    </section>
+
+    <section id="view-license" hidden>
+      <header><div><h1>License</h1></div></header>
+      <div class="card hero">
+        <h2 id="license-title"></h2>
+        <p id="license-text"></p>
+        <div class="row wrap">
+          <button type="button" class="btn" id="manage-plan" hidden>Manage or cancel subscription</button>
+          <button type="button" class="btn" id="refund-plan" hidden>Request a refund</button>
+          <button type="button" class="btn" id="remove-license" hidden>Remove this device</button>
+        </div>
+      </div>
+      <div class="plans" id="license-buy-row">
+        <div class="card" id="license-plan-lifetime">
+          <h2>Lifetime</h2>
+          <p class="price"><s>US$29</s> US$19 <small>US$10 launch discount</small></p>
+          <p>One payment. Same Wi-Fi.</p>
+          <button type="button" class="btn primary" id="buy">Buy Lifetime</button>
+        </div>
+        <div class="card" id="license-plan-remote">
+          <h2>Remote</h2>
+          <p class="price">US$24 <span class="hint">a year</span></p>
+          <p>Sync over the internet for one year. Includes Lifetime.</p>
+          <button type="button" class="btn" id="buy-remote">Get Remote</button>
+          <p class="hint">Local price at checkout.</p>
+        </div>
+      </div>
+      <div class="auth-options">
+        <div class="card">
+          <h2>Account</h2>
+          <p class="hint">Optional. For Remote and new devices.</p>
+          <div id="license-account"></div>
+        </div>
+        <div class="card">
+          <h2>Or enter a license key</h2>
+          <form id="license-form">
+            <label>License key<input id="license-key" class="mono" autocomplete="off" spellcheck="false" required></label>
+            <div class="row">
+              <button class="btn primary" id="activate">Activate</button>
+            </div>
+            <p class="hint">One license, up to 5 devices.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <div id="progress" class="progress" hidden>
+      <span id="progress-label"></span>
+      <progress id="progress-bar" max="1" value="0"></progress>
+    </div>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- First run and the paywall. The app behind it is inert while this shows. -->
+  <div id="gate" role="dialog" aria-modal="true" aria-label="Set up FlowLink" hidden>
+    <section data-step="consent" hidden>
+      <h1 tabindex="-1">Help improve FlowLink?</h1>
+      <p>Share usage data (screens, features, errors) to help improve FlowLink. <strong>Never your clipboard or files.</strong></p>
+      <p class="hint">Works the same either way. <button type="button" class="link privacy-link">What is collected</button></p>
+      <div class="choices two">
+        <button type="button" class="btn" id="consent-no">Decline</button>
+        <button type="button" class="btn" id="consent-yes">Accept</button>
+      </div>
+    </section>
+
+    <section data-step="use_case" hidden>
+      <h1 tabindex="-1">What will you use FlowLink for?</h1>
+      <p class="hint">Pick any that fit.</p>
+      <div class="choices" data-question="use_case" data-multi>
+        <button type="button" class="btn" data-answer="copy_paste" aria-pressed="false">Copy on one device, paste on another</button>
+        <button type="button" class="btn" data-answer="files" aria-pressed="false">Move files and photos</button>
+        <button type="button" class="btn" data-answer="links" aria-pressed="false">Send links to my computer</button>
+        <button type="button" class="btn" data-answer="work" aria-pressed="false">Work</button>
+      </div>
+      <button type="button" class="btn primary next">Continue</button>
+    </section>
+
+    <section data-step="devices" hidden>
+      <h1 tabindex="-1">Which devices do you want to connect?</h1>
+      <p class="hint">Pick any besides this one.</p>
+      <div class="choices" data-question="devices" data-multi>
+        <button type="button" class="btn" data-answer="windows" aria-pressed="false">Windows PC</button>
+        <button type="button" class="btn" data-answer="mac" aria-pressed="false">Mac</button>
+        <button type="button" class="btn" data-answer="linux" aria-pressed="false">Linux computer</button>
+        <button type="button" class="btn" data-answer="android" aria-pressed="false">Android phone or tablet</button>
+      </div>
+      <button type="button" class="btn primary next">Continue</button>
+    </section>
+
+    <section data-step="network" hidden>
+      <h1 tabindex="-1">Where are your devices?</h1>
+      <div class="choices" data-question="network">
+        <button type="button" class="btn" data-answer="same_network" aria-pressed="false">On the same Wi-Fi</button>
+        <button type="button" class="btn" data-answer="different_networks" aria-pressed="false">Often on different networks</button>
+        <button type="button" class="btn" data-answer="unsure" aria-pressed="false">Not sure</button>
+      </div>
+      <button type="button" class="btn primary next">Continue</button>
+    </section>
+
+    <section data-step="paywall" hidden>
+      <h1 tabindex="-1" id="paywall-title">Try FlowLink free for 14 days</h1>
+      <p id="paywall-text"></p>
+      <div class="plans">
+        <div class="card">
+          <h2>Lifetime</h2>
+          <p class="price"><s>US$29</s> US$19 <small>US$10 launch discount</small></p>
+          <p>One payment. Same Wi-Fi.</p>
+          <button type="button" class="btn" id="buy-lifetime">Buy Lifetime</button>
+        </div>
+        <div class="card">
+          <h2>Remote</h2>
+          <p class="price">US$24 <span class="hint">a year</span></p>
+          <p>Sync over the internet for one year. Includes Lifetime.</p>
+          <button type="button" class="btn" id="subscribe" data-track="buy_remote">Get Remote</button>
+        </div>
+      </div>
+      <button type="button" class="btn primary" id="start-trial">Start free trial</button>
+      <p class="hint">Local price at checkout.</p>
+      <div class="auth-options">
+        <div class="card">
+          <h2>Account</h2>
+          <p class="hint">Optional. For Remote and new devices.</p>
+          <div id="gate-account"></div>
+        </div>
+        <div class="card">
+          <h2>Or enter a license key</h2>
+          <form id="gate-form">
+            <label>License key<input id="gate-key" class="mono" autocomplete="off" spellcheck="false" required></label>
+            <div class="row">
+              <button class="btn" id="gate-activate" data-track="activate_key">Activate</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="row center">
+        <label class="toggle hint"><input type="checkbox" class="usage">Share usage data</label>
+        <button type="button" class="link privacy-link">Privacy policy</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

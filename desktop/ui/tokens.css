@@ -1,0 +1,136 @@
+/* FlowLink design tokens. Same values as tokens.json: change both together (export.mjs checks).
+   Font: Manrope (SIL OFL), weights 400-800. Self-host it, e.g. the @fontsource/manrope package. */
+:root {
+  color-scheme: light;
+  --fl-blue-400: #7C90FF;
+  --fl-blue-500: #4F6BFF;
+  --fl-blue-600: #3A50DD;
+  --fl-blue-700: #2436C9;
+  --fl-mint-300: #5EF2C8;
+  --fl-mint-700: #067353;
+  --fl-ink-900: #0B1020;
+  --fl-gradient-brand: linear-gradient(135deg, #4F6BFF 0%, #2436C9 100%);
+  --fl-gradient-stream: linear-gradient(45deg, #FFFFFF 30%, #5EF2C8 85%);
+  --fl-font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fl-font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --fl-weight-regular: 400;
+  --fl-weight-medium: 500;
+  --fl-weight-semibold: 600;
+  --fl-weight-bold: 700;
+  --fl-weight-heavy: 800;
+  --fl-text-size-xs: 0.75rem;
+  --fl-text-size-sm: 0.875rem;
+  --fl-text-size-base: 1rem;
+  --fl-text-size-lg: 1.125rem;
+  --fl-text-size-xl: 1.375rem;
+  --fl-text-size-2xl: 1.75rem;
+  --fl-text-size-3xl: clamp(1.875rem, 1.4rem + 2vw, 2.5rem);
+  --fl-text-size-display: clamp(2.25rem, 1.4rem + 3.8vw, 3.75rem);
+  --fl-leading-tight: 1.08;
+  --fl-leading-snug: 1.3;
+  --fl-leading-body: 1.6;
+  --fl-tracking-tight: -0.025em;
+  --fl-tracking-snug: -0.01em;
+  --fl-tracking-normal: 0;
+  --fl-tracking-caps: 0.08em;
+  --fl-space-1: 0.25rem;
+  --fl-space-2: 0.5rem;
+  --fl-space-3: 0.75rem;
+  --fl-space-4: 1rem;
+  --fl-space-5: 1.5rem;
+  --fl-space-6: 2rem;
+  --fl-space-7: 3rem;
+  --fl-space-8: 4rem;
+  --fl-space-9: 6rem;
+  --fl-radius-sm: 6px;
+  --fl-radius-md: 10px;
+  --fl-radius-lg: 16px;
+  --fl-radius-xl: 24px;
+  --fl-radius-pill: 999px;
+  --fl-duration-fast: 120ms;
+  --fl-duration-base: 200ms;
+  --fl-duration-slow: 420ms;
+  --fl-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --fl-ease-flow: cubic-bezier(0.65, 0, 0.35, 1);
+  --fl-color-bg: #F7F8FC;
+  --fl-color-surface: #FFFFFF;
+  --fl-color-surface-2: #EEF1F8;
+  --fl-color-border: #DDE2EE;
+  --fl-color-border-strong: #7F89A3;
+  --fl-color-text: #0B1020;
+  --fl-color-text-muted: #525B72;
+  --fl-color-primary: #3A50DD;
+  --fl-color-primary-hover: #2C3FC4;
+  --fl-color-on-primary: #FFFFFF;
+  --fl-color-primary-soft: #E8ECFF;
+  --fl-color-link: #2F43C9;
+  --fl-color-accent: #067353;
+  --fl-color-success: #067353;
+  --fl-color-warning: #8A5300;
+  --fl-color-danger: #C02434;
+  --fl-color-focus: #3A50DD;
+  --fl-shadow-sm: 0 1px 2px rgba(11,16,32,0.08);
+  --fl-shadow-md: 0 6px 20px -6px rgba(11,16,32,0.16);
+  --fl-shadow-lg: 0 24px 60px -20px rgba(11,16,32,0.28);
+  --fl-shadow-glow: 0 8px 28px -8px rgba(58,80,221,0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --fl-color-bg: #090C16;
+    --fl-color-surface: #111626;
+    --fl-color-surface-2: #1A2033;
+    --fl-color-border: #262E46;
+    --fl-color-border-strong: #66718F;
+    --fl-color-text: #F2F4FB;
+    --fl-color-text-muted: #A3ACC4;
+    --fl-color-primary: #4A62EE;
+    --fl-color-primary-hover: #3D54DC;
+    --fl-color-on-primary: #FFFFFF;
+    --fl-color-primary-soft: #1B2350;
+    --fl-color-link: #9DAEFF;
+    --fl-color-accent: #5EF2C8;
+    --fl-color-success: #5EF2C8;
+    --fl-color-warning: #FFC266;
+    --fl-color-danger: #FF8089;
+    --fl-color-focus: #7C90FF;
+    --fl-shadow-sm: 0 1px 2px rgba(0,0,0,0.5);
+    --fl-shadow-md: 0 8px 24px -8px rgba(0,0,0,0.6);
+    --fl-shadow-lg: 0 28px 70px -24px rgba(0,0,0,0.75);
+    --fl-shadow-glow: 0 8px 32px -8px rgba(79,107,255,0.55);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fl-color-bg: #090C16;
+  --fl-color-surface: #111626;
+  --fl-color-surface-2: #1A2033;
+  --fl-color-border: #262E46;
+  --fl-color-border-strong: #66718F;
+  --fl-color-text: #F2F4FB;
+  --fl-color-text-muted: #A3ACC4;
+  --fl-color-primary: #4A62EE;
+  --fl-color-primary-hover: #3D54DC;
+  --fl-color-on-primary: #FFFFFF;
+  --fl-color-primary-soft: #1B2350;
+  --fl-color-link: #9DAEFF;
+  --fl-color-accent: #5EF2C8;
+  --fl-color-success: #5EF2C8;
+  --fl-color-warning: #FFC266;
+  --fl-color-danger: #FF8089;
+  --fl-color-focus: #7C90FF;
+  --fl-shadow-sm: 0 1px 2px rgba(0,0,0,0.5);
+  --fl-shadow-md: 0 8px 24px -8px rgba(0,0,0,0.6);
+  --fl-shadow-lg: 0 28px 70px -24px rgba(0,0,0,0.75);
+  --fl-shadow-glow: 0 8px 32px -8px rgba(79,107,255,0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fl-duration-fast: 0ms;
+    --fl-duration-base: 0ms;
+    --fl-duration-slow: 0ms;
+  }
+}

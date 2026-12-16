@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FlowLink",
+  "mainBinaryName": "FlowLink",
+  "identifier": "dev.harshal.flowlink",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src https://flowlink.harshal.dev; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": "all",
+    "publisher": "harshal.dev",
+    "homepage": "https://flowlink.harshal.dev",
+    "category": "Utility",
+    "shortDescription": "Clipboard and file sync between your own devices",
+    "longDescription": "Copy on one device, paste on another, and send files over your own Wi-Fi or Tailscale. End-to-end encrypted; no account needed for Local sync, with an optional account for Remote and for signing in on new devices.",
+    "copyright": "Copyright harshal.dev",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": { "installMode": "currentUser", "compression": "lzma", "installerHooks": "installer-hooks.nsh" }
+    },
+    "macOS": { "minimumSystemVersion": "12.0" }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQxQjc2NDEyNjdGMkZGOEMKUldTTS8vSm5FbVMzMFNGc2FrcTVCb3RHdXY4TmIwS21tOFN3TEd4YUZKRFg5LzZCNjJZVGdPaVMK",
+      "endpoints": [
+        "https://flowlink.harshal.dev/downloads/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}
