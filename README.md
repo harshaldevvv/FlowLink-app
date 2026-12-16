@@ -7,81 +7,88 @@ Made with love ❤️ by [Harshal](https://harshal.dev)
 
 ---
 
-Clipboard sync and file transfer between all your Windows PCs and Android phones, over your own Wi-Fi.
-No account needed for Local sync; an optional account for Remote and for signing in on new devices. Everything is encrypted with a key that only your devices know.
+Clipboard sync and file transfer across your Windows, macOS, Linux and Android devices, over your own Wi-Fi (or over the internet with optional FlowLink Remote). Everything is encrypted with a key that only your devices know.
 
-| File | For |
-|---|---|
-| `dist/FlowLink.exe` | Every Windows PC/laptop (Windows 10/11, x64). Single file, no install needed. |
-| `dist/FlowLink-site.apk` (website; Google Play gets `dist/FlowLink.aab`) | Every Android phone/tablet (Android 10+). |
+## Download
 
-## Setup (once per device)
+Get FlowLink from <https://flowlink.harshal.dev/download> or this repository's **Releases**:
 
-1. **First PC**: run `FlowLink.exe`. It shows a sync key such as `K7Q2-M9XA-P3TR`. Click **Save**.
-   Say **Yes** to the firewall question. (This is the #1 reason these apps "don't see" each other.)
-   Copy the exe somewhere permanent first, e.g. `C:\Users\<you>\Apps\FlowLink.exe`. Autostart points at wherever you ran it from.
-2. **Other PCs**: run `FlowLink.exe` and paste the same key.
-3. **Phone**: install the APK (allow "install unknown apps"), open FlowLink, type the same key.
-   Allow notifications, then tap **Allow running in background** and set FlowLink to *Don't optimize* /
-   *Unrestricted* on the battery screen that opens.
-   (An APK installed before the package changed to `dev.harshal.flowlink` is a separate app: uninstall it once,
-   install again and re-enter the key.)
+| Platform | Files | Notes |
+|---|---|---|
+| Windows (x64, arm64) | `setup.exe`, `.msi`, portable `.exe` | Windows 10/11 |
+| macOS (universal) | `.dmg` | Unsigned; macOS blocks it until allowed in **System Settings → Privacy & Security** |
+| Linux (x64, arm64) | `AppImage`, `.deb`, `.rpm` | — |
+| Android (10+) | `.apk` | Also on Google Play; allow "install unknown apps" for the APK |
 
-Devices on the same network find each other within a few seconds.
+## Trial and license
 
-**With Tailscale:** sign in to the same Tailscale account on every device and keep FlowLink open on at least
-one PC. The PC asks Tailscale for your other devices and says hello to them, so you don't type any IP.
-A phone shows up once a PC has reached it.
+A 14-day trial (no card required) starts by itself on first run. After the trial ends, a one-time **Lifetime** license unlocks local sync. An optional paid **FlowLink Remote** subscription adds sync over the internet via the relay and includes Lifetime.
+
+Builds from source contain the same trial and license check.
+
+## Setup
+
+1. **First computer**: open FlowLink. It creates a sync key for you.
+2. **Phone**: open FlowLink and scan the QR code shown on your computer (or enter the same sync key). Allow notifications and set battery usage to *Unrestricted* / *Don't optimize* so Android keeps it running.
+3. **Other computers**: open FlowLink and enter the same sync key under **Settings → Advanced**.
+
+Signing in is optional (used for FlowLink Remote and syncing your license across devices). Devices on the same Wi-Fi find each other within a few seconds.
 
 ## Daily use
 
 | You do | What happens |
 |---|---|
-| Copy text or a screenshot on a PC | It's on the clipboard of every other PC and phone automatically |
-| Copy on the phone | Tap **Send clipboard** in the FlowLink notification, or use the Quick Settings tile, or pick *Send to PC* in the text-selection menu |
-| Send files from a PC | Right-click files or folders → **Send with FlowLink → Send to *device***, or drag them onto a device in the window, or **Send to → FlowLink**, or use the tray menu |
+| Copy text or an image on a computer | It lands on the clipboard of your other computers and phones automatically |
+| Copy on the phone | Tap **Send clipboard** in the FlowLink notification, use the Quick Settings tile, or pick *Send to PC* in the text-selection menu |
+| Send files from a computer | Right-click files or folders → **Send with FlowLink** (Windows Explorer / Linux Nautilus), drag and drop onto the FlowLink window, or use the tray menu |
 | Send files from the phone | **Share → FlowLink** from any app, or **Send files** in the app or notification |
-| Received files | PC: your `Downloads` folder (a notification shows them). Phone: `Download/FlowLink` |
+| Received files | Desktop: your `Downloads` folder (changeable in Settings). Android: `Download/FlowLink` |
 
-Folders can be sent from the PC too. Another PC gets the same folder structure (empty folders are left out);
-a phone gets the files named `Folder - sub - file.txt`. Update FlowLink on every PC: an older one saves the
-files of a folder loose, without the folder names.
-
-**Right-click menu:** it lists your paired devices and can be turned off in **Settings**. On Windows 11 it is
-under **Show more options** (or Shift + right-click). Windows hides it when more than 100 items are selected
-and shows at most 16 devices. If a device is offline, a notification says that nothing was sent.
-Scripts can do the same with `FlowLink.exe --send-to <device id> <path>`.
+* **Folders:** Windows receivers keep the folder structure; macOS, Linux and Android receivers save flattened filenames (`Folder - sub - file.txt`).
+* **File manager menu:** available on Windows Explorer (not in the Microsoft Store build) and Linux Nautilus. Can be turned off in **Settings**.
+* **Linux Wayland:** clipboard sync goes through X11; on pure Wayland sessions, background clipboard sync may not work.
 
 ## Why the phone needs one tap to send its clipboard
 
-Since Android 10, only the app on screen may read the clipboard. Phone Link has the same limit,
-and it's a big part of why it feels unreliable. FlowLink keeps that tap as short as it can:
-the notification button, the Quick Settings tile, the text-selection menu, and the share button on the
-Android 13+ copy preview. Anything sent **to** the phone lands on its clipboard straight away.
-While the FlowLink app is open, whatever you copy is sent automatically.
+Since Android 10, only the app on screen may read the clipboard. FlowLink keeps that tap as short as it can: the notification button, the Quick Settings tile, the text-selection menu, and the share button on the Android 13+ copy preview. Anything sent **to** the phone lands on its clipboard straight away. While the FlowLink app is open, whatever you copy is sent automatically.
 
-## If a device doesn't show up
+## Troubleshooting
 
-* Both devices must be on the same network. Guest networks and "AP/client isolation" block device-to-device traffic.
-* PC: **Settings → Allow FlowLink through the firewall**.
-* Phone: allow background running. On Xiaomi/Samsung/OnePlus also turn off battery restrictions for FlowLink.
-* Use **Add device by IP** with the IP shown at the top of the other device's FlowLink. This works over
-  Tailscale too (100.x.x.x addresses), including when you're away from home.
-* The Activity list says *"uses a different sync key"* when the keys don't match.
+* **Same network:** both devices must be on the same Wi-Fi. Guest networks and "AP/client isolation" block device-to-device traffic.
+* **Firewall:** on desktop, use **Settings → Allow through firewall** (or allow UDP `47820` and TCP `47821`).
+* **Android battery:** allow background running. On Xiaomi, Samsung and OnePlus, turn off battery restrictions for FlowLink.
+* **Add by IP:** use **Settings → Advanced → Add a device by IP address** with the IP shown on the other device.
+* **With Tailscale:** sign in to the same Tailscale account on every device and add a peer's `100.x.x.x` IP once (or keep FlowLink open on a PC). It works even when you're away from home.
+* **Different key:** if a device shows up as using a different sync key, re-enter the same key on both devices.
 
 ## Security
 
-* Every transfer uses AES-256-CTR encryption plus an HMAC-SHA256 signature. The keys come from your sync key (PBKDF2, 100k rounds).
-  Devices without the key can't read, send or fake anything. They show up only as "different sync key".
-* The PC never syncs clipboard content that password managers mark as private.
-* The protocol is in [PROTOCOL.md](PROTOCOL.md).
+* Every transfer uses AES-256-CTR encryption plus an HMAC-SHA256 signature. Keys are derived from your sync key (PBKDF2-HMAC-SHA256, 100,000 rounds).
+* Devices without your key cannot read, send or fake anything; they only show up as using a different sync key.
+* With FlowLink Remote, items are end-to-end sealed with a key derived from your sync key—the relay never sees your sync key, encryption keys, file names or contents.
+* Desktop skips clipboard content marked as private by password managers.
+* The protocol is documented in [PROTOCOL.md](PROTOCOL.md).
+
+## Repository layout
+
+* `desktop/` — the shipping Windows, macOS and Linux app (Tauri v2 + Rust)
+* `android/` — the Android app
+* `windows/` — older WinForms app
+* `relay/` — FlowLink Remote relay (Cloudflare Worker)
+* `tests/` — shared crypto/protocol test vectors and interop tests
+* `tools/` — helper scripts and tools
 
 ## Building from source
 
+**Desktop** needs Rust (stable), Node, and on Windows the Visual C++ build tools. On Linux, install the apt packages listed in [.github/workflows/desktop.yml](.github/workflows/desktop.yml) (`libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf rpm xdg-utils`).
+
 ```
-cd windows; dotnet publish -c Release -o ..\dist\win     # needs the .NET 9 SDK
-android\build-apk.ps1                                    # site APK + Play bundle; needs Android SDK (build-tools, platform 36), JDK, bundletool
+cd desktop
+npm ci
+npm run dev
+npm run build
 ```
 
-The APK build uses the SDK tools directly (no Gradle). `android/flowlink.keystore` signs the APK and is the Google Play upload key.
-**Keep it.** Android only installs updates signed with the same key.
+See [desktop/README.md](desktop/README.md) for the `FLOWLINK_DODO_*` build variables; a release build without product IDs refuses every license key.
+
+**Android:** `android/build-apk.ps1` builds without Gradle and needs the Android SDK (build-tools, platform 36), JDK, and `bundletool`. The script creates a signing key (`android/flowlink.keystore`) if none exists; keep it, because Android only installs updates signed with the same key.
